@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Learning Hub</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      height: 100%;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 32px 24px;
+      text-align: center;
+      border-bottom: 2px solid;
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .welcome-message {
+      font-size: 16px;
+      opacity: 0.85;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      padding: 32px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .progress-overview {
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .progress-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 24px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .progress-bar-container {
+      margin-top: 24px;
+    }
+
+    .progress-bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+
+    .lessons-section {
+      margin-bottom: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+      transform: translateY(-2px);
+    }
+
+    .filter-tab.active {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .lesson-card {
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .lesson-status {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .lesson-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    .lesson-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lesson-description {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .lesson-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    .lesson-difficulty {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      border-radius: 16px;
+      max-width: 800px;
+      width: 100%;
+      max-height: 90%;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      padding: 32px 32px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      transform: scale(1.1);
+    }
+
+    .modal-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .modal-subtitle {
+      font-size: 14px;
+      opacity: 0.7;
+      margin: 0;
+    }
+
+    .modal-content {
+      padding: 32px;
+    }
+
+    .lesson-content {
+      margin-bottom: 32px;
+      line-height: 1.8;
+    }
+
+    .content-section {
+      margin-bottom: 24px;
+    }
+
+    .content-section h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+
+    .content-section p {
+      margin: 0 0 12px 0;
+      line-height: 1.6;
+    }
+
+    .code-block {
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      margin: 12px 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .quiz-section {
+      padding-top: 32px;
+      border-top: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .quiz-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 24px 0;
+      text-align: center;
+    }
+
+    .question-card {
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .question-number {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.6;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 16px;
+      border-radius: 8px;
+      border: 2px solid;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .option-btn:hover {
+      transform: translateX(4px);
+    }
+
+    .option-btn.selected {
+      border-width: 3px;
+    }
+
+    .option-btn.correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .option-btn.incorrect {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .feedback-message {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .feedback-message.correct {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid #10b981;
+      color: #10b981;
+    }
+
+    .feedback-message.incorrect {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid #ef4444;
+      color: #ef4444;
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 32px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 14px 32px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results-card {
+      text-align: center;
+      padding: 32px;
+      border-radius: 16px;
+    }
+
+    .results-score {
+      font-size: 72px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .results-message {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .results-details {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 32px;
+    }
+
+    .notes-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .notes-label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      opacity: 0.6;
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <header id="header">
+    <h1 id="appTitle">Smart Learning Hub</h1>
+    <p class="welcome-message" id="welcomeMessage">Master new skills with interactive lessons</p>
+   </header>
+   <main>
+    <section class="progress-overview" id="progressOverview">
+     <h2 class="progress-title" id="progressTitle">📊 Your Learning Journey</h2>
+     <div class="stats-grid">
+      <div class="stat-card" id="completedCard">
+       <div class="stat-value" id="completedCount">
+        0
+       </div>
+       <div class="stat-label">
+        Lessons Completed
+       </div>
+      </div>
+      <div class="stat-card" id="avgScoreCard">
+       <div class="stat-value" id="avgScore">
+        0%
+       </div>
+       <div class="stat-label">
+        Average Score
+       </div>
+      </div>
+      <div class="stat-card" id="streakCard">
+       <div class="stat-value" id="timeSpent">
+        0h
+       </div>
+       <div class="stat-label">
+        Time Spent Learning
+       </div>
+      </div>
+     </div>
+     <div class="progress-bar-container">
+      <div class="progress-bar-label"><span>Overall Progress</span> <span id="overallProgress">0%</span>
+      </div>
+      <div class="progress-bar" id="progressBarBg">
+       <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+     </div>
+    </section>
+    <section class="lessons-section">
+     <div class="section-header">
+      <h2 class="section-title">📚 Available Lessons</h2>
+      <div class="filter-tabs"><button class="filter-tab active" data-filter="all">All</button> <button class="filter-tab" data-filter="beginner">Beginner</button> <button class="filter-tab" data-filter="intermediate">Intermediate</button> <button class="filter-tab" data-filter="advanced">Advanced</button>
+      </div>
+     </div>
+     <div class="lessons-grid" id="lessonsGrid"><!-- Lesson cards will be generated here -->
+     </div>
+    </section>
+   </main>
+  </div>
+  <div class="modal-overlay" id="modalOverlay">
+   <div class="modal" id="modal">
+    <div class="modal-header"><button class="modal-close" id="modalClose">×</button>
+     <h2 class="modal-title" id="modalTitle">Lesson Title</h2>
+     <p class="modal-subtitle" id="modalSubtitle">Difficulty • Duration</p>
+    </div>
+    <div class="modal-content" id="modalContent"><!-- Lesson content and quiz will be inserted here -->
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0a0e27",
+      surface_color: "#1a1f3a",
+      text_color: "#ffffff",
+      primary_action_color: "#6366f1",
+      secondary_action_color: "#8b5cf6",
+      app_title: "Smart Learning Hub",
+      welcome_message: "Master new skills with interactive lessons",
+      progress_title: "Your Learning Journey",
+      font_family: "inherit",
+      font_size: 16
+    };
+
+    // Reference content - lessons catalog
+    const lessonsData = [
+      {
+        id: "js-basics",
+        title: "JavaScript Basics",
+        description: "Learn the fundamentals of JavaScript programming including variables, data types, and operators.",
+        icon: "💻",
+        difficulty: "beginner",
+        duration: "15 min",
+        content: {
+          sections: [
+            {
+              title: "Introduction to JavaScript",
+              text: "JavaScript is a versatile programming language that powers modern web applications. It allows you to create interactive websites and dynamic user experiences."
+            },
+            {
+              title: "Variables and Data Types",
+              text: "Variables store data values. In JavaScript, you can declare variables using 'let', 'const', or 'var'. Common data types include strings, numbers, booleans, and objects."
+            },
+            {
+              title: "Basic Example",
+              code: "let name = 'Alice';\nlet age = 25;\nconst isStudent = true;\n\nconsole.log(name + ' is ' + age + ' years old');"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "Which keyword should you use to declare a variable that won't change?",
+            options: ["var", "let", "const", "static"],
+            correct: 2
+          },
+          {
+            question: "What data type is the value 'Hello World'?",
+            options: ["Number", "String", "Boolean", "Object"],
+            correct: 1
+          },
+          {
+            question: "What is the result of: 5 + '5'",
+            options: ["10", "55", "'55'", "Error"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "html-structure",
+        title: "HTML Structure",
+        description: "Master HTML document structure, semantic elements, and how to build accessible web pages.",
+        icon: "🏗️",
+        difficulty: "beginner",
+        duration: "12 min",
+        content: {
+          sections: [
+            {
+              title: "What is HTML?",
+              text: "HTML (HyperText Markup Language) is the standard markup language for creating web pages. It provides the structure and content of websites."
+            },
+            {
+              title: "Basic Structure",
+              text: "Every HTML document starts with a DOCTYPE declaration, followed by html, head, and body tags. The head contains metadata, while the body contains visible content."
+            },
+            {
+              title: "Example Structure",
+              code: "<!DOCTYPE html>\n<html>\n  <head>\n    <title>My Page</title>\n  </head>\n  <body>\n    <h1>Welcome!</h1>\n    <p>This is a paragraph.</p>\n  </body>\n</html>"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "Which tag contains the visible content of a webpage?",
+            options: ["<head>", "<body>", "<html>", "<content>"],
+            correct: 1
+          },
+          {
+            question: "What does HTML stand for?",
+            options: ["Hyper Text Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: "css-styling",
+        title: "CSS Styling Fundamentals",
+        description: "Explore CSS selectors, properties, and techniques to create beautiful, responsive designs.",
+        icon: "🎨",
+        difficulty: "beginner",
+        duration: "18 min",
+        content: {
+          sections: [
+            {
+              title: "Introduction to CSS",
+              text: "CSS (Cascading Style Sheets) is used to style and layout web pages. It controls colors, fonts, spacing, and positioning of HTML elements."
+            },
+            {
+              title: "Selectors and Properties",
+              text: "CSS selectors target HTML elements, and properties define how they should look. You can select by tag name, class, ID, or attribute."
+            },
+            {
+              title: "Basic Styling Example",
+              code: "/* Select all paragraphs /\np {\n  color: blue;\n  font-size: 16px;\n}\n\n/ Select by class */\n.highlight {\n  background-color: yellow;\n}"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "Which CSS property changes text color?",
+            options: ["text-color", "color", "font-color", "text-style"],
+            correct: 1
+          },
+          {
+            question: "How do you select an element with class 'nav'?",
+            options: ["#nav", ".nav", "nav", "*nav"],
+            correct: 1
+          },
+          {
+            question: "What does CSS stand for?",
+            options: ["Computer Style Sheets", "Creative Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "functions-intro",
+        title: "Functions in Programming",
+        description: "Understand how to write reusable code with functions, parameters, and return values.",
+        icon: "⚙️",
+        difficulty: "intermediate",
+        duration: "20 min",
+        content: {
+          sections: [
+            {
+              title: "What are Functions?",
+              text: "Functions are reusable blocks of code that perform specific tasks. They help organize code and avoid repetition."
+            },
+            {
+              title: "Creating Functions",
+              text: "Functions can accept parameters (inputs) and return values (outputs). They can be called multiple times throughout your program."
+            },
+            {
+              title: "Function Examples",
+              code: "// Function declaration\nfunction greet(name) {\n  return 'Hello, ' + name + '!';\n}\n\n// Arrow function\nconst add = (a, b) => a + b;\n\nconsole.log(greet('Alice'));\nconsole.log(add(5, 3));"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "What keyword is used to define a function in JavaScript?",
+            options: ["func", "function", "def", "method"],
+            correct: 1
+          },
+          {
+            question: "What does a return statement do?",
+            options: ["Ends the program", "Repeats the function", "Sends a value back to the caller", "Creates a new variable"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "arrays-loops",
+        title: "Arrays and Loops",
+        description: "Learn how to work with collections of data using arrays and iterate through them with loops.",
+        icon: "🔄",
+        difficulty: "intermediate",
+        duration: "22 min",
+        content: {
+          sections: [
+            {
+              title: "Understanding Arrays",
+              text: "Arrays are ordered collections of values. They allow you to store multiple items in a single variable and access them by index."
+            },
+            {
+              title: "Working with Loops",
+              text: "Loops let you repeat code multiple times. Common loops include for, while, and forEach for arrays."
+            },
+            {
+              title: "Array and Loop Examples",
+              code: "const fruits = ['apple', 'banana', 'orange'];\n\n// For loop\nfor (let i = 0; i < fruits.length; i++) {\n  console.log(fruits[i]);\n}\n\n// ForEach method\nfruits.forEach(fruit => {\n  console.log(fruit);\n});"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "How do you access the first element of an array?",
+            options: ["array[0]", "array[1]", "array.first", "array.get(0)"],
+            correct: 0
+          },
+          {
+            question: "Which loop is specifically designed for arrays?",
+            options: ["while", "for", "forEach", "repeat"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "async-programming",
+        title: "Asynchronous Programming",
+        description: "Master promises, async/await, and handling asynchronous operations in modern JavaScript.",
+        icon: "⏱️",
+        difficulty: "advanced",
+        duration: "25 min",
+        content: {
+          sections: [
+            {
+              title: "What is Asynchronous Code?",
+              text: "Asynchronous programming allows code to run without blocking other operations. This is essential for tasks like fetching data from APIs or reading files."
+            },
+            {
+              title: "Promises and Async/Await",
+              text: "Promises represent future values. The async/await syntax makes asynchronous code look and behave like synchronous code, improving readability."
+            },
+            {
+              title: "Async Example",
+              code: "// Using async/await\nasync function fetchData() {\n  try {\n    const response = await fetch('/api/data');\n    const data = await response.json();\n    return data;\n  } catch (error) {\n    console.error('Error:', error);\n  }\n}"
+            }
+          ]
+        },
+        quiz: [
+          {
+            question: "What does 'await' do?",
+            options: ["Stops the program", "Waits for a promise to resolve", "Creates a new thread", "Delays execution by 1 second"],
+            correct: 1
+          },
+          {
+            question: "Where can you use the 'await' keyword?",
+            options: ["Anywhere in the code", "Only in async functions", "Only in callbacks", "Only at the top level"],
+            correct: 1
+          }
+        ]
+      }
+    ];
+
+    let userProgress = [];
+    let currentFilter = 'all';
+    let currentLesson = null;
+    let quizAnswers = [];
+    let lessonStartTime = 0;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        userProgress = data;
+        updateProgressOverview();
+        renderLessons();
+      }
+    };
+
+    async function onConfigChange(config) {
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      document.body.style.backgroundColor = backgroundColor;
+      document.body.style.color = textColor;
+      document.body.style.fontFamily = ${customFont}, ${baseFontStack};
+      document.body.style.fontSize = ${baseSize}px;
+
+      document.getElementById('appTitle').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('appTitle').style.fontSize = ${baseSize * 2.25}px;
+      
+      document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+      document.getElementById('welcomeMessage').style.fontSize = ${baseSize}px;
+      
+      document.getElementById('progressTitle').textContent = 📊 ${config.progress_title || defaultConfig.progress_title};
+      document.getElementById('progressTitle').style.fontSize = ${baseSize * 1.5}px;
+
+      const header = document.getElementById('header');
+      header.style.borderBottomColor = primaryColor;
+      header.style.color = textColor;
+
+      const progressOverview = document.getElementById('progressOverview');
+      progressOverview.style.backgroundColor = surfaceColor;
+      progressOverview.style.color = textColor;
+
+      const statCards = document.querySelectorAll('.stat-card');
+      statCards.forEach(card => {
+        card.style.backgroundColor = ${primaryColor}20;
+        card.style.color = textColor;
+      });
+
+      const progressBarBg = document.getElementById('progressBarBg');
+      progressBarBg.style.backgroundColor = ${textColor}20;
+
+      const progressFill = document.getElementById('progressFill');
+      progressFill.style.backgroundColor = primaryColor;
+
+      const modal = document.getElementById('modal');
+      modal.style.backgroundColor = surfaceColor;
+      modal.style.color = textColor;
+
+      const modalClose = document.getElementById('modalClose');
+      modalClose.style.backgroundColor = ${textColor}20;
+      modalClose.style.color = textColor;
+
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      filterTabs.forEach(tab => {
+        if (tab.classList.contains('active')) {
+          tab.style.backgroundColor = primaryColor;
+          tab.style.color = '#ffffff';
+        } else {
+          tab.style.backgroundColor = ${textColor}10;
+          tab.style.color = textColor;
+        }
+      });
+
+      updateProgressOverview();
+      renderLessons();
+    }
+
+    function updateProgressOverview() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const completedLessons = userProgress.filter(p => p.completed).length;
+      const totalLessons = lessonsData.length;
+      const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+
+      document.getElementById('completedCount').textContent = completedLessons;
+      document.getElementById('overallProgress').textContent = ${progressPercent}%;
+      document.getElementById('progressFill').style.width = ${progressPercent}%;
+
+      const completedProgress = userProgress.filter(p => p.completed && p.score !== null);
+      const avgScore = completedProgress.length > 0
+        ? Math.round(completedProgress.reduce((sum, p) => sum + p.score, 0) / completedProgress.length)
+        : 0;
+      document.getElementById('avgScore').textContent = ${avgScore}%;
+
+      const totalMinutes = Math.round(userProgress.reduce((sum, p) => sum + (p.time_spent || 0), 0) / 60);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      document.getElementById('timeSpent').textContent = hours > 0 ? ${hours}h ${minutes}m : ${minutes}m;
+    }
+
+    function renderLessons() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const lessonsGrid = document.getElementById('lessonsGrid');
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      const filteredLessons = currentFilter === 'all' 
+        ? lessonsData 
+        : lessonsData.filter(l => l.difficulty === currentFilter);
+
+      lessonsGrid.innerHTML = '';
+
+      filteredLessons.forEach(lesson => {
+        const progress = userProgress.find(p => p.lesson_id === lesson.id);
+        const isCompleted = progress?.completed || false;
+        const score = progress?.score || null;
+
+        const card = document.createElement('div');
+        card.className = 'lesson-card';
+        card.style.backgroundColor = surfaceColor;
+        card.style.color = textColor;
+
+        const difficultyColors = {
+          beginner: '#10b981',
+          intermediate: '#f59e0b',
+          advanced: '#ef4444'
+        };
+
+        const statusEmoji = isCompleted ? '✅' : '⏳';
+        const statusBg = isCompleted ? '#10b98120' : ${textColor}10;
+
+        card.innerHTML = `
+          <div class="lesson-status" style="background: ${statusBg};">
+            ${statusEmoji}
+          </div>
+          <div class="lesson-icon">${lesson.icon}</div>
+          <div class="lesson-title" style="font-size: ${baseSize * 1.25}px;">${lesson.title}</div>
+          <div class="lesson-description" style="font-size: ${baseSize * 0.88}px;">${lesson.description}</div>
+          <div class="lesson-meta" style="font-size: ${baseSize * 0.81}px;">
+            <span>${lesson.duration}</span>
+            <span class="lesson-difficulty" style="background: ${difficultyColors[lesson.difficulty]}30; color: ${difficultyColors[lesson.difficulty]};">
+              ${lesson.difficulty}
+            </span>
+          </div>
+          ${score !== null ? <div style="margin-top: 12px; font-size: ${baseSize * 0.88}px; font-weight: 600; color: ${primaryColor};">Score: ${score}%</div> : ''}
+        `;
+
+        card.addEventListener('click', () => openLesson(lesson));
+        lessonsGrid.appendChild(card);
+      });
+    }
+
+    function openLesson(lesson) {
+      currentLesson = lesson;
+      quizAnswers = new Array(lesson.quiz.length).fill(null);
+      lessonStartTime = Date.now();
+
+      const config = window.elementSdk?.config || defaultConfig;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.getElementById('modalTitle').textContent = lesson.title;
+      document.getElementById('modalTitle').style.fontSize = ${baseSize * 1.75}px;
+      
+      document.getElementById('modalSubtitle').textContent = ${lesson.difficulty} • ${lesson.duration};
+      document.getElementById('modalSubtitle').style.fontSize = ${baseSize * 0.88}px;
+
+      let contentHTML = '<div class="lesson-content">';
+      
+      lesson.content.sections.forEach(section => {
+        contentHTML += <div class="content-section">;
+        contentHTML += <h3 style="font-size: ${baseSize * 1.25}px; color: ${textColor};">${section.title}</h3>;
+        if (section.text) {
+          contentHTML += <p style="font-size: ${baseSize}px; color: ${textColor};">${section.text}</p>;
+        }
+        if (section.code) {
+          contentHTML += <div class="code-block" style="background: ${surfaceColor}; color: ${textColor}; border: 1px solid ${textColor}20;">${section.code}</div>;
+        }
+        contentHTML += </div>;
+      });
+
+      contentHTML += '</div>';
+
+      contentHTML += <div class="quiz-section">;
+      contentHTML += <h3 class="quiz-title" style="font-size: ${baseSize * 1.5}px; color: ${textColor};">📝 Test Your Knowledge</h3>;
+      
+      lesson.quiz.forEach((question, qIndex) => {
+        contentHTML += `
+          <div class="question-card" id="question-${qIndex}" style="background: ${surfaceColor}; color: ${textColor};">
+            <div class="question-number" style="font-size: ${baseSize * 0.75}px;">Question ${qIndex + 1} of ${lesson.quiz.length}</div>
+            <div class="question-text" style="font-size: ${baseSize * 1.13}px;">${question.question}</div>
+            <div class="options-list">
+              ${question.options.map((option, oIndex) => `
+                <button class="option-btn" data-question="${qIndex}" data-option="${oIndex}" 
+                  style="background: ${textColor}05; border-color: ${textColor}30; color: ${textColor}; font-size: ${baseSize * 0.94}px;">
+                  ${option}
+                </button>
+              `).join('')}
+            </div>
+            <div class="feedback-message" id="feedback-${qIndex}" style="display: none;"></div>
+          </div>
+        `;
+      });
+
+      contentHTML += `
+        <div class="quiz-actions">
+          <button class="action-btn" id="submitQuizBtn" style="background: ${primaryColor}; color: #ffffff; font-size: ${baseSize}px;">
+            Submit Quiz
+          </button>
+        </div>
+      </div>`;
+
+      const progress = userProgress.find(p => p.lesson_id === lesson.id);
+      const existingNotes = progress?.notes || '';
+
+      contentHTML += `
+        <div class="notes-section">
+          <div class="notes-label" style="font-size: ${baseSize * 0.88}px; color: ${textColor};">📝 Your Notes</div>
+          <textarea class="notes-textarea" id="notesTextarea" placeholder="Add your notes here..." 
+            style="background: ${surfaceColor}; color: ${textColor}; border-color: ${textColor}30; font-size: ${baseSize * 0.88}px;">${existingNotes}</textarea>
+        </div>
+      `;
+
+      document.getElementById('modalContent').innerHTML = contentHTML;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', handleOptionClick);
+      });
+
+      document.getElementById('submitQuizBtn').addEventListener('click', submitQuiz);
+
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function handleOptionClick(e) {
+      const questionIndex = parseInt(e.target.dataset.question);
+      const optionIndex = parseInt(e.target.dataset.option);
+
+      quizAnswers[questionIndex] = optionIndex;
+
+      const config = window.elementSdk?.config || defaultConfig;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+
+      const questionCard = document.getElementById(question-${questionIndex});
+      questionCard.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        btn.style.borderColor = ${textColor}30;
+      });
+
+      e.target.classList.add('selected');
+      e.target.style.borderColor = primaryColor;
+    }
+
+    async function submitQuiz() {
+      if (quizAnswers.includes(null)) {
+        return;
+      }
+
+      const config = window.elementSdk?.config || defaultConfig;
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      const submitBtn = document.getElementById('submitQuizBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      let correctCount = 0;
+
+      currentLesson.quiz.forEach((question, qIndex) => {
+        const userAnswer = quizAnswers[qIndex];
+        const isCorrect = userAnswer === question.correct;
+        
+        if (isCorrect) correctCount++;
+
+        const questionCard = document.getElementById(question-${qIndex});
+        const buttons = questionCard.querySelectorAll('.option-btn');
+        
+        buttons.forEach((btn, oIndex) => {
+          btn.disabled = true;
+          if (oIndex === question.correct) {
+            btn.classList.add('correct');
+          } else if (oIndex === userAnswer && !isCorrect) {
+            btn.classList.add('incorrect');
+          }
+        });
+
+        const feedback = document.getElementById(feedback-${qIndex});
+        feedback.style.display = 'block';
+        feedback.style.fontSize = ${baseSize * 0.88}px;
+        if (isCorrect) {
+          feedback.className = 'feedback-message correct';
+          feedback.textContent = '✓ Correct! Great job!';
+        } else {
+          feedback.className = 'feedback-message incorrect';
+          feedback.textContent = ✗ Incorrect. The correct answer is: ${question.options[question.correct]};
+        }
+      });
+
+      const score = Math.round((correctCount / currentLesson.quiz.length) * 100);
+      const timeSpent = Math.floor((Date.now() - lessonStartTime) / 1000);
+      const notes = document.getElementById('notesTextarea').value;
+
+      const existingProgress = userProgress.find(p => p.lesson_id === currentLesson.id);
+      
+      if (window.dataSdk) {
+        if (existingProgress) {
+          const updatedProgress = {
+            ...existingProgress,
+            completed: true,
+            score: score,
+            attempts: (existingProgress.attempts || 0) + 1,
+            time_spent: (existingProgress.time_spent || 0) + timeSpent,
+            last_accessed: new Date().toISOString(),
+            notes: notes
+          };
+          await window.dataSdk.update(updatedProgress);
+        } else {
+          const newProgress = {
+            id: progress_${Date.now()}_${Math.random().toString(36).substr(2, 9)},
+            lesson_id: currentLesson.id,
+            completed: true,
+            score: score,
+            attempts: 1,
+            time_spent: timeSpent,
+            last_accessed: new Date().toISOString(),
+            notes: notes
+          };
+          await window.dataSdk.create(newProgress);
+        }
+      }
+
+      showResults(score, correctCount, currentLesson.quiz.length);
+    }
+
+    function showResults(score, correct, total) {
+      const config = window.elementSdk?.config || defaultConfig;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      let message = '';
+      let emoji = '';
+      if (score >= 90) {
+        message = 'Outstanding! You\'ve mastered this topic!';
+        emoji = '🏆';
+      } else if (score >= 70) {
+        message = 'Great work! You\'re doing well!';
+        emoji = '🎉';
+      } else if (score >= 50) {
+        message = 'Good effort! Keep practicing!';
+        emoji = '👍';
+      } else {
+        message = 'Keep learning! You\'ll get there!';
+        emoji = '💪';
+      }
+
+      const resultsHTML = `
+        <div class="results-card" style="background: ${surfaceColor}; color: ${textColor};">
+          <div class="results-score" style="color: ${primaryColor}; font-size: ${baseSize * 4.5}px;">${emoji}</div>
+          <div class="results-score" style="font-size: ${baseSize * 4.5}px;">${score}%</div>
+          <div class="results-message" style="font-size: ${baseSize * 1.25}px;">${message}</div>
+          <div class="results-details" style="font-size: ${baseSize}px;">You got ${correct} out of ${total} questions correct</div>
+          <button class="action-btn" id="closeResultsBtn" style="background: ${primaryColor}; color: #ffffff; font-size: ${baseSize}px;">
+            Continue Learning
+          </button>
+        </div>
+      `;
+
+      const modalContent = document.getElementById('modalContent');
+      modalContent.innerHTML = resultsHTML;
+
+      document.getElementById('closeResultsBtn').addEventListener('click', () => {
+        document.getElementById('modalOverlay').classList.remove('active');
+      });
+    }
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      if (currentLesson && !quizAnswers.every(a => a !== null) && window.dataSdk) {
+        const timeSpent = Math.floor((Date.now() - lessonStartTime) / 1000);
+        const notes = document.getElementById('notesTextarea')?.value || '';
+        
+        const existingProgress = userProgress.find(p => p.lesson_id === currentLesson.id);
+        
+        if (existingProgress) {
+          const updatedProgress = {
+            ...existingProgress,
+            time_spent: (existingProgress.time_spent || 0) + timeSpent,
+            last_accessed: new Date().toISOString(),
+            notes: notes
+          };
+          window.dataSdk.update(updatedProgress);
+        }
+      }
+      
+      document.getElementById('modalOverlay').classList.remove('active');
+    });
+
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById('modalClose').click();
+      }
+    });
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentFilter = tab.dataset.filter;
+        
+        const config = window.elementSdk?.config || defaultConfig;
+        const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+        const textColor = config.text_color || defaultConfig.text_color;
+
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('active');
+          t.style.backgroundColor = ${textColor}10;
+          t.style.color = textColor;
+        });
+        
+        tab.classList.add('active');
+        tab.style.backgroundColor = primaryColor;
+        tab.style.color = '#ffffff';
+        
+        renderLessons();
+      });
+    });
+
+    async function init() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['app_title', config.app_title || defaultConfig.app_title],
+            ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+            ['progress_title', config.progress_title || defaultConfig.progress_title]
+          ])
+        });
+      }
+
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+
+      renderLessons();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a2a3c2871402992',t:'MTc2MzgzMzQ2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
